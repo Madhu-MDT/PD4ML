@@ -316,6 +316,16 @@
   </div>
 
   <script>
+    // HTTPS URL of the deployed PD4ML Java container (see Dockerfile), e.g. "https://pd4ml-backend.example.com".
+    // Used to prefill "Backend API URL" when this page is not served from localhost.
+    const DEFAULT_API_BASE = "https://REPLACE-WITH-YOUR-PD4ML-BACKEND-URL";
+
+    const isLocalHost = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+    const isDefaultApiBaseConfigured = /^https?:\/\//.test(DEFAULT_API_BASE) && !DEFAULT_API_BASE.includes("REPLACE-WITH");
+    if (!isLocalHost && isDefaultApiBaseConfigured) {
+      document.getElementById("apiBase").value = DEFAULT_API_BASE;
+    }
+
     const dropZone = document.getElementById("dropZone");
     const fileInput = document.getElementById("fileInput");
     const fileList = document.getElementById("fileList");
@@ -435,9 +445,9 @@
         const contentType = res.headers.get("content-type") || "";
         if (!contentType.includes("application/json")) {
           const text = await res.text();
-          if (res.status === 404 && !apiBase && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+          if (res.status === 404 && !apiBase && !isLocalHost) {
             throw new Error(
-              "No PD4ML Java backend on this host (Vercel serves the static UI only). Run '.\\run-ui.ps1' locally and set Backend API URL to 'http://localhost:8080' (or deploy the Java server to a container host)."
+              "No PD4ML Java backend on this host (Vercel serves the static UI only). Set DEFAULT_API_BASE in ui/index.html to your deployed Java container's HTTPS URL, or enter it in Backend API URL (use 'http://localhost:8080' when running '.\\run-ui.ps1' locally)."
             );
           }
           throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
