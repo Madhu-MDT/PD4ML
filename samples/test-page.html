@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PD4ML HTML/CSS/JS Test Document</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="doc-header">
+    <div>
+      <h1>PD4ML Rendering Test</h1>
+      <p class="subtitle">Testing HTML5, external CSS, and JavaScript behavior</p>
+    </div>
+    <span class="badge">v4.2.0</span>
+  </header>
+
+  <section class="card">
+    <h2>1. Static HTML &amp; CSS Layout</h2>
+    <p>
+      This section is pure HTML + CSS. PD4ML parses external stylesheets
+      (<code>styles.css</code>) and renders typography, borders, tables, and flex/grid layouts.
+    </p>
+    <div class="grid-two">
+      <div class="stat-box">
+        <div class="stat-label">Engine</div>
+        <div class="stat-value">PD4ML Java</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Page Format</div>
+        <div class="stat-value">A4 Portrait</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Sample Data Table</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Technology</th>
+          <th>Rendered by PD4ML?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Document Structure</td>
+          <td>HTML5</td>
+          <td class="yes">Yes</td>
+        </tr>
+        <tr>
+          <td>External Styling</td>
+          <td>CSS3 (<code>styles.css</code>)</td>
+          <td class="yes">Yes</td>
+        </tr>
+        <tr>
+          <td>Client-Side DOM Scripts</td>
+          <td>JavaScript (<code>app.js</code>)</td>
+          <td class="no">No (static fallback shown)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>3. JavaScript Test Area</h2>
+    <p id="js-status" class="js-fallback">
+      JavaScript did NOT run during rendering (expected in PD4ML, which does not execute client-side JS).
+    </p>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

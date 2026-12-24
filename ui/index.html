@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PD4ML HTML/CSS/JS Test Bench</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --warn-bg: #451a03;
+      --warn-border: #f59e0b;
+      --warn-text: #fde68a;
+      --ok-bg: #052e16;
+      --ok-border: #22c55e;
+      --ok-text: #bbf7d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    header span { font-size: 12px; color: var(--muted); }
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      min-height: 0;
+    }
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--panel);
+    }
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.1);
+    }
+    .drop-zone p { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    .file-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .file-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .file-list button {
+      background: none;
+      border: none;
+      color: #f87171;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 64px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: #334155;
+      font-size: 12px;
+      padding: 6px 10px;
+      text-decoration: none;
+      color: white;
+      border-radius: 6px;
+    }
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #162032;
+    }
+    .tabs { display: flex; gap: 8px; }
+    .tab {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    .banner {
+      margin: 10px 16px 0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      display: none;
+    }
+    .banner.warn {
+      display: block;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+    .banner.ok {
+      display: block;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+    .viewer {
+      flex: 1;
+      padding: 16px;
+      min-height: 0;
+      overflow: auto;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: white;
+    }
+    .pages-grid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .pages-grid img {
+      max-width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: white;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .empty-state {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PD4ML Test Bench</h1>
+    <span>Upload HTML + CSS + JS files to test PD4ML rendering</span>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div id="dropZone" class="drop-zone">
+        <strong>Drop HTML, CSS, JS, or image files here</strong>
+        <p>or click to browse multiple files</p>
+        <input id="fileInput" type="file" multiple accept=".html,.htm,.css,.js,.png,.jpg,.jpeg,.gif,.svg,.woff,.woff2,.ttf" hidden />
+      </div>
+
+      <div>
+        <label>Uploaded Files (<span id="fileCount">0</span>)</label>
+        <ul id="fileList" class="file-list"></ul>
+      </div>
+
+      <div>
+        <label for="entryFile">Entry HTML File</label>
+        <select id="entryFile"></select>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label for="pageSize">Page Size</label>
+          <select id="pageSize">
+            <option value="A4" selected>A4</option>
+            <option value="LETTER">LETTER</option>
+            <option value="A3">A3</option>
+            <option value="LEGAL">LEGAL</option>
+          </select>
+        </div>
+        <div>
+          <label for="htmlWidth">HTML Width (px)</label>
+          <input id="htmlWidth" type="number" value="1024" min="200" max="3000" />
+        </div>
+      </div>
+
+      <div>
+        <label for="margins">Margins (left, top, right, bottom in mm)</label>
+        <input id="margins" type="text" value="15,15,15,15" />
+      </div>
+
+      <div>
+        <label for="externalCss">External CSS URLs or Paths (one per line)</label>
+        <textarea id="externalCss" placeholder="https://cdn.example.com/theme.css&#10;or C:\path\to\extra.css"></textarea>
+      </div>
+
+      <label class="checkbox-row">
+        <input id="landscape" type="checkbox" />
+        Landscape orientation
+      </label>
+
+      <button id="renderBtn" class="btn" disabled>Render with PD4ML</button>
+    </aside>
+
+    <main class="main">
+      <div class="toolbar">
+        <div class="tabs">
+          <button class="tab active" data-tab="pdf">PD4ML PDF</button>
+          <button class="tab" data-tab="images">PD4ML PNG Pages</button>
+          <button class="tab" data-tab="browser">Browser Live Preview (with JS)</button>
+        </div>
+        <a id="downloadLink" class="btn-secondary" href="#" download="rendered.pdf" style="display:none;">Download PDF</a>
+      </div>
+
+      <div id="statusBanner" class="banner"></div>
+
+      <div class="viewer" id="viewer">
+        <div class="empty-state">
+          Upload your HTML, CSS, and JS files on the left, then click <strong>Render with PD4ML</strong>.
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const fileList = document.getElementById("fileList");
+    const fileCount = document.getElementById("fileCount");
+    const entrySelect = document.getElementById("entryFile");
+    const renderBtn = document.getElementById("renderBtn");
+    const viewer = document.getElementById("viewer");
+    const statusBanner = document.getElementById("statusBanner");
+    const downloadLink = document.getElementById("downloadLink");
+
+    let uploadedFiles = []; // { name, contentBase64 }
+    let activeTab = "pdf";
+    let lastResult = null;
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      addFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener("change", (e) => addFiles(e.target.files));
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        renderView();
+      });
+    });
+
+    async function addFiles(fileListObj) {
+      for (const file of fileListObj) {
+        const base64 = await toBase64(file);
+        const idx = uploadedFiles.findIndex((f) => f.name === file.name);
+        if (idx >= 0) {
+          uploadedFiles[idx] = { name: file.name, contentBase64: base64 };
+        } else {
+          uploadedFiles.push({ name: file.name, contentBase64: base64 });
+        }
+      }
+      refreshFileUI();
+    }
+
+    function toBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = reader.result;
+          resolve(result.split(",")[1] || "");
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function refreshFileUI() {
+      fileCount.textContent = uploadedFiles.length;
+      fileList.innerHTML = "";
+      entrySelect.innerHTML = "";
+
+      const htmlFiles = uploadedFiles.filter((f) => /\.html?$/i.test(f.name));
+      for (const f of uploadedFiles) {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = f.name;
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.title = "Remove";
+        del.onclick = () => {
+          uploadedFiles = uploadedFiles.filter((x) => x.name !== f.name);
+          refreshFileUI();
+        };
+        li.appendChild(span);
+        li.appendChild(del);
+        fileList.appendChild(li);
+      }
+
+      for (const hf of htmlFiles) {
+        const opt = document.createElement("option");
+        opt.value = hf.name;
+        opt.textContent = hf.name;
+        entrySelect.appendChild(opt);
+      }
+
+      renderBtn.disabled = htmlFiles.length === 0;
+    }
+
+    renderBtn.addEventListener("click", async () => {
+      renderBtn.disabled = true;
+      renderBtn.textContent = "Rendering...";
+      statusBanner.className = "banner";
+      statusBanner.style.display = "none";
+
+      try {
+        const payload = {
+          entryFile: entrySelect.value,
+          pageSize: document.getElementById("pageSize").value,
+          width: parseInt(document.getElementById("htmlWidth").value, 10) || 1024,
+          margins: document.getElementById("margins").value,
+          externalCss: document.getElementById("externalCss").value,
+          landscape: document.getElementById("landscape").checked,
+          files: uploadedFiles
+        };
+
+        const res = await fetch("/api/render", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Render failed");
+        }
+        lastResult = data;
+
+        downloadLink.href = data.pdfUrl;
+        downloadLink.style.display = "inline-block";
+
+        const mode = data.demoMode ? "Evaluation/Demo" : "Licensed";
+        let msg = `Rendered in ${data.elapsedMs} ms (${data.pdfBytes} bytes) using PD4ML ${data.pd4mlVersion} (${mode}).`;
+        if (data.externalCssCount > 0) {
+          msg += ` Applied ${data.externalCssCount} external CSS file(s).`;
+        }
+        if (data.hasScript) {
+          msg += " Note: <script> tag detected — PD4ML does not execute client-side JavaScript; compare with the 'Browser Live Preview' tab.";
+          statusBanner.className = "banner warn";
+        } else {
+          statusBanner.className = "banner ok";
+        }
+        statusBanner.textContent = msg;
+        statusBanner.style.display = "block";
+        renderView();
+      } catch (err) {
+        statusBanner.className = "banner warn";
+        statusBanner.textContent = "Error: " + err.message;
+        statusBanner.style.display = "block";
+      } finally {
+        renderBtn.disabled = false;
+        renderBtn.textContent = "Render with PD4ML";
+      }
+    });
+
+    function renderView() {
+      if (!lastResult) return;
+      viewer.innerHTML = "";
+      if (activeTab === "pdf") {
+        const iframe = document.createElement("iframe");
+        iframe.src = lastResult.pdfUrl;
+        viewer.appendChild(iframe);
+      } else if (activeTab === "images") {
+        const grid = document.createElement("div");
+        grid.className = "pages-grid";
+        for (const url of lastResult.pageImages) {
+          const img = document.createElement("img");
+          img.src = url;
+          grid.appendChild(img);
+        }
+        viewer.appendChild(grid);
+      } else {
+        const iframe = document.createElement("iframe");
+        iframe.src = lastResult.entryUrl;
+        viewer.appendChild(iframe);
+      }
+    }
+  </script>
+</body>
+</html>
