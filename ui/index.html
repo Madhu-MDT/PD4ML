@@ -282,6 +282,11 @@
         <textarea id="externalCss" placeholder="https://cdn.example.com/theme.css&#10;or C:\path\to\extra.css"></textarea>
       </div>
 
+      <div>
+        <label for="apiBase">Backend API URL (optional, for Vercel/remote)</label>
+        <input id="apiBase" type="text" placeholder="Leave blank for same-origin (e.g. http://localhost:8080)" />
+      </div>
+
       <label class="checkbox-row">
         <input id="landscape" type="checkbox" />
         Landscape orientation
@@ -421,7 +426,8 @@
           files: uploadedFiles
         };
 
-        const res = await fetch("/api/render", {
+        const apiBase = (document.getElementById("apiBase").value || "").trim().replace(/\/+$/, "");
+        const res = await fetch(apiBase + "/api/render", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
@@ -430,6 +436,9 @@
         if (!res.ok) {
           throw new Error(data.error || "Render failed");
         }
+        data.pdfUrl = apiBase + data.pdfUrl;
+        data.entryUrl = apiBase + data.entryUrl;
+        data.pageImages = (data.pageImages || []).map((u) => apiBase + u);
         lastResult = data;
 
         downloadLink.href = data.pdfUrl;

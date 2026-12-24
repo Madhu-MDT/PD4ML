@@ -77,6 +77,11 @@ public class Pd4mlWebServer {
     }
 
     private static void handleRender(HttpExchange exchange) throws IOException {
+        addCorsHeaders(exchange);
+        if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+            exchange.sendResponseHeaders(204, -1);
+            return;
+        }
         if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
             sendJson(exchange, 405, "{\"error\":\"Method Not Allowed\"}");
             return;
@@ -206,6 +211,7 @@ public class Pd4mlWebServer {
     }
 
     private static void handleSessionFile(HttpExchange exchange) throws IOException {
+        addCorsHeaders(exchange);
         if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
             sendText(exchange, 405, "Method Not Allowed");
             return;
@@ -420,6 +426,12 @@ public class Pd4mlWebServer {
                 .replace("\"", "\\\"")
                 .replace("\n", "\\n")
                 .replace("\r", "\\r");
+    }
+
+    private static void addCorsHeaders(HttpExchange exchange) {
+        exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
+        exchange.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+        exchange.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type");
     }
 
     private static void sendText(HttpExchange exchange, int code, String text) throws IOException {
