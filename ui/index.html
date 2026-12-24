@@ -432,6 +432,16 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
+        const contentType = res.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+          const text = await res.text();
+          if (res.status === 404 && !apiBase && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+            throw new Error(
+              "No PD4ML Java backend on this host (Vercel serves the static UI only). Run '.\\run-ui.ps1' locally and set Backend API URL to 'http://localhost:8080' (or deploy the Java server to a container host)."
+            );
+          }
+          throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+        }
         const data = await res.json();
         if (!res.ok) {
           throw new Error(data.error || "Render failed");
