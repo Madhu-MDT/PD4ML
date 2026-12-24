@@ -40,6 +40,10 @@ public class Pd4mlWebServer {
 
     public static void main(String[] args) throws Exception {
         int port = 8080;
+        String envPort = System.getenv("PORT");
+        if (envPort != null && !envPort.isBlank()) {
+            port = Integer.parseInt(envPort.trim());
+        }
         for (int i = 0; i < args.length; i++) {
             if ("--port".equals(args[i]) && i + 1 < args.length) {
                 port = Integer.parseInt(args[++i]);
@@ -48,7 +52,7 @@ public class Pd4mlWebServer {
 
         Files.createDirectories(WORK_ROOT);
 
-        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/", Pd4mlWebServer::handleIndex);
         server.createContext("/api/render", Pd4mlWebServer::handleRender);
         server.createContext("/api/files/", Pd4mlWebServer::handleSessionFile);
